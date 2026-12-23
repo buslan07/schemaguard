@@ -40,8 +40,8 @@ ALTER TABLE orders VALIDATE CONSTRAINT orders_user_fk;"""
         "new column is `NULL` in every row and PostgreSQL skips the validation.\n"
         "- `ADD COLUMN ... CHECK` is reported: a column constraint cannot be `NOT VALID`, so add "
         "the constraint separately.\n"
-        "- Before PostgreSQL 18 foreign keys on partitioned tables cannot be `NOT VALID`. Add "
-        "them to the partitions first.\n"
+        "- Before PostgreSQL 18 a foreign key on a partitioned table cannot be `NOT "
+        "VALID`, so the alternative above does not work there.\n"
         "- `NOT ENFORCED` constraints (PostgreSQL 18) are never checked and are not reported."
     )
     references = (
