@@ -30,7 +30,7 @@ def test_all_settings_are_read(tmp_path: Path) -> None:
         disable=frozenset({"SG001"}),
         exclude=("legacy/",),
         severity={"SG012": Severity.ERROR},
-        root=tmp_path,
+        root=tmp_path.resolve(),
     )
 
 
@@ -50,7 +50,7 @@ def test_nearest_file_wins_and_unrelated_pyproject_is_skipped(tmp_path: Path) ->
     write(tmp_path / "schemaguard.toml", "target-version = 13")
     write(nested / "pyproject.toml", "[project]\nname = 'x'")
     config = load_config(None, nested)
-    assert (config.target_version, config.root) == (13, tmp_path)
+    assert (config.target_version, config.root) == (13, tmp_path.resolve())
     write(tmp_path / "a" / "schemaguard.toml", "target-version = 14")
     assert load_config(None, nested).target_version == 14
 
