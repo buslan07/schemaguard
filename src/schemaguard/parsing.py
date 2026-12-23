@@ -5,6 +5,7 @@ individual actions of an ``ALTER TABLE``. They are recovered here from the token
 stream, so a finding can point at the exact line of a multi-line statement.
 """
 
+from bisect import bisect_left
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -62,11 +63,13 @@ def parse(text: str) -> ParsedSql:
         raise SqlSyntaxError(message, min(offset or 0, len(text))) from error
 
     code = [token for token in tokens if token.name not in _COMMENT_TOKENS]
+    starts = [token.start for token in code]
     statements = []
     for raw in raw_statements:
         start = raw.stmt_location or 0
         end = start + raw.stmt_len if raw.stmt_len else len(text)
-        own = [t for t in code if start <= t.start < end and t.name != _SEMICOLON]
+        first, last = bisect_left(starts, start), bisect_left(starts, end)
+        own = [token for token in code[first:last] if token.name != _SEMICOLON]
         if raw.stmt is None or not own:
             continue
         actions: tuple[Span, ...] = ()
