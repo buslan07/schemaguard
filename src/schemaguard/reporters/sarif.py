@@ -1,7 +1,7 @@
 """SARIF 2.1.0 output, the format of GitHub code scanning."""
 
 import json
-from pathlib import PurePath
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
@@ -91,10 +91,10 @@ def _notification(error: FileError) -> dict[str, Any]:
 
 
 def _location(path: str, region: dict[str, int] | None) -> dict[str, Any]:
-    pure = PurePath(path)
+    file = Path(path)
     artifact = (
-        {"uri": pure.as_uri()}
-        if pure.is_absolute()
+        {"uri": file.as_uri()}
+        if file.is_absolute()
         else {"uri": quote(path), "uriBaseId": "%SRCROOT%"}
     )
     physical: dict[str, Any] = {"artifactLocation": artifact}
