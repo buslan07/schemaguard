@@ -31,3 +31,8 @@ def test_metadata_is_complete(rule: type[Rule]) -> None:
 @pytest.mark.parametrize("rule", RULES, ids=lambda rule: rule.id)
 def test_documented_unsafe_example_is_reported(rule: type[Rule]) -> None:
     assert rule.id in {finding.rule_id for finding in lint(rule.unsafe_example)}
+
+
+@pytest.mark.parametrize("rule", RULES, ids=lambda rule: rule.id)
+def test_documented_safe_example_is_clean(rule: type[Rule]) -> None:
+    assert lint(rule.safe_example) == []

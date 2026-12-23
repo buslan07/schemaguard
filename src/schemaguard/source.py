@@ -42,6 +42,13 @@ class SourceFile:
         line = bisect_right(self._line_starts, offset)
         return Position(line=line, column=offset - self._line_starts[line - 1] + 1)
 
+    def line_span(self, offset: int) -> Span:
+        """The whole line that contains the offset, with its line break."""
+        line = self.position(offset).line
+        starts = self._line_starts
+        end = starts[line] if line < len(starts) else len(self.text)
+        return Span(starts[line - 1], end)
+
 
 def decode_sql(data: bytes) -> str:
     """Decode a migration, dropping a UTF-8 byte order mark if there is one."""
