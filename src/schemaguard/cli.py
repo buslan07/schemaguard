@@ -15,6 +15,7 @@ import typer
 
 from schemaguard import __version__
 from schemaguard.config import (
+    DEFAULT_TARGET_VERSION,
     SUPPORTED_VERSIONS,
     Config,
     ConfigError,
@@ -36,6 +37,7 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
     pretty_exceptions_enable=False,
+    rich_markup_mode=None,
 )
 
 
@@ -75,14 +77,15 @@ def check(
     ] = None,
     fail_on: Annotated[
         FailOn | None,
-        typer.Option(help="Lowest severity that leads to exit code 1.  [default: error]"),
+        typer.Option(help="Lowest severity that leads to exit code 1.", show_default="error"),
     ] = None,
     target_version: Annotated[
         int | None,
         typer.Option(
             min=SUPPORTED_VERSIONS.start,
             max=SUPPORTED_VERSIONS.stop - 1,
-            help="Major version of the production PostgreSQL server.  [default: 15]",
+            help="Major version of the production PostgreSQL server.",
+            show_default=str(DEFAULT_TARGET_VERSION),
         ),
     ] = None,
     config_file: Annotated[

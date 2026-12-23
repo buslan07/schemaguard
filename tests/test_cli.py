@@ -118,6 +118,12 @@ def test_version() -> None:
     assert run("--version").stdout == f"schemaguard {__version__}\n"
 
 
+def test_help_shows_defaults() -> None:
+    output = run("check", "--help").output
+    assert "default: (error)" in output
+    assert "default: (15)" in output
+
+
 def test_rules_lists_every_rule() -> None:
     lines = run("rules").stdout.splitlines()
     assert [line.split()[:3] for line in lines] == [
