@@ -9,6 +9,7 @@ from typer.testing import CliRunner, Result
 
 from schemaguard import __version__
 from schemaguard.cli import app
+from schemaguard.rules import all_rules
 
 UNSAFE = "SET lock_timeout = '5s';\nDROP TABLE users;\n"
 WARNING_ONLY = "ALTER TABLE users ADD COLUMN bio text;\n"
@@ -115,6 +116,27 @@ def test_output_file_leaves_the_text_report_on_screen(project: Path) -> None:
 
 def test_version() -> None:
     assert run("--version").stdout == f"schemaguard {__version__}\n"
+
+
+def test_rules_lists_every_rule() -> None:
+    lines = run("rules").stdout.splitlines()
+    assert [line.split()[:3] for line in lines] == [
+        [rule.id, rule.severity.value, rule.name] for rule in all_rules().values()
+    ]
+
+
+def test_explain_shows_risk_and_alternative() -> None:
+    result = run("explain", "sg002")
+    assert result.exit_code == 0
+    assert result.stdout.startswith("# SG002: index-without-concurrently\n")
+    assert "## Why it is dangerous" in result.stdout
+    assert "## Safer alternative" in result.stdout
+
+
+def test_explain_unknown_rule() -> None:
+    result = run("explain", "SG999")
+    assert result.exit_code == 2
+    assert "unknown rule SG999" in result.stderr
 
 
 def in_subprocess(code: list[str], encoding: str) -> subprocess.CompletedProcess[bytes]:

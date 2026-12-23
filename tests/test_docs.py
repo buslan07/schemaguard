@@ -16,6 +16,5 @@ def test_generated_documentation_is_up_to_date() -> None:
 
     for path, content in files.items():
         assert path.read_text(encoding="utf-8") == content, "run scripts/generate_docs.py"
-    assert set((ROOT / "docs" / "rules").iterdir()) == {
-        p for p in files if p.name != "README.md"
-    } | {ROOT / "docs" / "rules" / "README.md"}
+    folder = ROOT / "docs" / "rules"
+    assert set(folder.iterdir()) == {path for path in files if path.parent == folder}
