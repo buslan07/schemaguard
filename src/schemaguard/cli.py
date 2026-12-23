@@ -24,6 +24,7 @@ from schemaguard.config import (
 from schemaguard.discovery import find_files
 from schemaguard.linter import lint_files
 from schemaguard.reporters import RENDERERS, OutputFormat
+from schemaguard.rules import all_rules
 
 EXIT_FINDINGS = 1
 EXIT_ERROR = 2
@@ -114,6 +115,13 @@ def check(
         raise typer.Exit(EXIT_ERROR)
     if any(config.fail_on.reached_by(finding.severity) for finding in report.findings):
         raise typer.Exit(EXIT_FINDINGS)
+
+
+@app.command()
+def rules() -> None:
+    """List all rules with their default severity."""
+    for rule in all_rules().values():
+        typer.echo(f"{rule.id}  {rule.severity.value:<7}  {rule.name:<31}  {rule.summary}")
 
 
 def _override(config: Config, fail_on: FailOn | None, target_version: int | None) -> Config:
