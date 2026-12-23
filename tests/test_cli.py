@@ -60,6 +60,13 @@ def test_error_in_one_file_does_not_hide_findings_in_another() -> None:
     assert "b.sql:2:1: error SG001" in result.stdout
 
 
+def test_file_in_another_encoding_is_an_error_not_a_clean_result(project: Path) -> None:
+    (project / "a.sql").write_bytes("DROP TABLE users; -- удалить".encode("cp1251"))
+    result = run("check", "a.sql")
+    assert result.exit_code == 2
+    assert "a.sql: cannot check: not valid UTF-8" in result.stdout
+
+
 @pytest.mark.parametrize(
     "args",
     [
