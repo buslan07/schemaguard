@@ -1,0 +1,6 @@
+- id: schemaguard
+  name: SchemaGuard
+  description: Find dangerous PostgreSQL migrations
+  entry: schemaguard check
+  language: python
+  types: [sql]
