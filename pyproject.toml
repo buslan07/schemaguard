@@ -24,6 +24,9 @@ classifiers = [
 dependencies = ["pathspec>=1.0,<2", "pglast>=8.0,<9", "typer>=0.15"]
 dynamic = ["version"]
 
+[project.scripts]
+schemaguard = "schemaguard.cli:main"
+
 [dependency-groups]
 dev = [
   "jsonschema>=4.23",
