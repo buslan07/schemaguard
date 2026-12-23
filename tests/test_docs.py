@@ -1,8 +1,10 @@
 import importlib.util
 from pathlib import Path
 
-from schemaguard.config import Config
+from schemaguard.config import Config, load_config
 from schemaguard.linter import lint_files
+from schemaguard.reporters.text import render_text
+from schemaguard.rules import Severity
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,3 +37,22 @@ def test_examples_give_the_documented_result() -> None:
         (unsafe, 5, "SG002"),
     ]
     assert report.suppressed == 1
+
+
+def test_readme_shows_real_output() -> None:
+    path = "examples/migrations/002_add_status.sql"
+    expected = render_text(lint_files([ROOT / path], Config(), ROOT))
+    for name in ("README.md", "README.ru.md"):
+        readme = ROOT / name
+        if readme.exists():
+            block = f"$ schemaguard check {path}\n{expected}```"
+            assert block in readme.read_text(encoding="utf-8")
+
+
+def test_readme_configuration_example_is_valid(tmp_path: Path) -> None:
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    path = tmp_path / "schemaguard.toml"
+    path.write_text(text.split("```toml\n")[1].split("```")[0], encoding="utf-8")
+    config = load_config(path, tmp_path)
+    assert config.disable == {"SG010"}
+    assert config.severity == {"SG012": Severity.ERROR}
