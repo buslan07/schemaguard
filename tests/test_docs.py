@@ -4,7 +4,7 @@ from pathlib import Path
 from schemaguard.config import Config, load_config
 from schemaguard.linter import lint_files
 from schemaguard.reporters.text import render_text
-from schemaguard.rules import Severity
+from schemaguard.rules import Severity, all_rules
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -43,10 +43,15 @@ def test_readme_shows_real_output() -> None:
     path = "examples/migrations/002_add_status.sql"
     expected = render_text(lint_files([ROOT / path], Config(), ROOT))
     for name in ("README.md", "README.ru.md"):
-        readme = ROOT / name
-        if readme.exists():
-            block = f"$ schemaguard check {path}\n{expected}```"
-            assert block in readme.read_text(encoding="utf-8")
+        block = f"$ schemaguard check {path}\n{expected}```"
+        assert block in (ROOT / name).read_text(encoding="utf-8")
+
+
+def test_russian_readme_lists_the_same_rules() -> None:
+    text = (ROOT / "README.ru.md").read_text(encoding="utf-8")
+    for rule in all_rules().values():
+        row = f"| [{rule.id}](docs/rules/{rule.id}.md) | `{rule.name}` | {rule.severity.value} |"
+        assert row in text
 
 
 def test_readme_configuration_example_is_valid(tmp_path: Path) -> None:
