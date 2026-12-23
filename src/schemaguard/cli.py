@@ -24,6 +24,7 @@ from schemaguard.config import (
 from schemaguard.discovery import find_files
 from schemaguard.linter import lint_files
 from schemaguard.reporters import RENDERERS, OutputFormat
+from schemaguard.rule_docs import render_rule
 from schemaguard.rules import all_rules
 
 EXIT_FINDINGS = 1
@@ -122,6 +123,17 @@ def rules() -> None:
     """List all rules with their default severity."""
     for rule in all_rules().values():
         typer.echo(f"{rule.id}  {rule.severity.value:<7}  {rule.name:<31}  {rule.summary}")
+
+
+@app.command()
+def explain(
+    rule_id: Annotated[str, typer.Argument(metavar="ID", help="Rule ID, for example SG001.")],
+) -> None:
+    """Explain a rule: the risk, a safer alternative and its limitations."""
+    rule = all_rules().get(rule_id.upper())
+    if rule is None:
+        _fail(f"unknown rule {rule_id}, see 'schemaguard rules'")
+    typer.echo(render_rule(rule), nl=False)
 
 
 def _override(config: Config, fail_on: FailOn | None, target_version: int | None) -> Config:
