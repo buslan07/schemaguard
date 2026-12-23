@@ -1,0 +1,23 @@
+name: macOS
+
+# Started by hand: macOS runners are often unavailable, and a job without a runner fails the run.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install uv
+      - run: uv sync --locked --python "${{ matrix.python }}"
+      - run: uv run pytest
