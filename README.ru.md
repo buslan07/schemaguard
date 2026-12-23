@@ -131,8 +131,7 @@ DROP TABLE old_a, old_b; -- schemaguard:ignore SG001, SG012
 
 ## Непрерывная интеграция
 
-`OWNER/schemaguard` и `REF` в примерах нужно заменить на репозиторий с вашей копией и на тег или
-коммит.
+В примерах указан тег `v0.1.0`. Замените его на нужный вам тег или коммит.
 
 GitHub Actions с выводом результатов в code scanning:
 
@@ -149,7 +148,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: OWNER/schemaguard@REF
+      - uses: buslan07/schemaguard@v0.1.0
         with:
           paths: migrations
           format: sarif
@@ -167,8 +166,8 @@ Action также принимает `fail-on`, `config` и `python-version`. В
 
 ```yaml
 repos:
-  - repo: https://github.com/OWNER/schemaguard
-    rev: REF
+  - repo: https://github.com/buslan07/schemaguard
+    rev: v0.1.0
     hooks:
       - id: schemaguard
 ```

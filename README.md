@@ -133,8 +133,7 @@ error.
 
 ## Continuous integration
 
-The examples use `OWNER/schemaguard` and `REF` as placeholders for the repository that hosts your
-copy and the tag or commit to use.
+The examples pin the `v0.1.0` tag. Replace it with the tag or commit you want to use.
 
 GitHub Actions, with the results shown in code scanning:
 
@@ -151,7 +150,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: OWNER/schemaguard@REF
+      - uses: buslan07/schemaguard@v0.1.0
         with:
           paths: migrations
           format: sarif
@@ -168,8 +167,8 @@ The action also accepts `fail-on`, `config` and `python-version`. `paths` takes 
 
 ```yaml
 repos:
-  - repo: https://github.com/OWNER/schemaguard
-    rev: REF
+  - repo: https://github.com/buslan07/schemaguard
+    rev: v0.1.0
     hooks:
       - id: schemaguard
 ```
