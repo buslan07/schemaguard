@@ -1,0 +1,64 @@
+name: SchemaGuard
+description: Find dangerous PostgreSQL migrations before they reach production
+
+inputs:
+  paths:
+    description: Files or directories to check, one per line
+    required: true
+  format:
+    description: "Report format: text, json or sarif"
+    default: text
+  output:
+    description: Write the report to this file and print the text report to the log
+    default: ""
+  fail-on:
+    description: "Lowest severity that fails the step: error, warning, info or never. Default: from the configuration file"
+    default: ""
+  config:
+    description: Configuration file. By default the nearest one is used
+    default: ""
+  python-version:
+    description: Python version to run with
+    default: "3.12"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      id: python
+      with:
+        python-version: ${{ inputs.python-version }}
+        update-environment: false
+
+    - name: Install SchemaGuard
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+      run: |
+        "$PYTHON" -m venv "$RUNNER_TEMP/schemaguard"
+        bin="$RUNNER_TEMP/schemaguard/bin"
+        [ -d "$bin" ] || bin="$RUNNER_TEMP/schemaguard/Scripts"
+        "$bin/python" -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH"
+
+    # Inputs are passed through the environment, so they cannot inject shell code.
+    - name: Check migrations
+      shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_CONFIG: ${{ inputs.config }}
+      run: |
+        bin="$RUNNER_TEMP/schemaguard/bin"
+        [ -d "$bin" ] || bin="$RUNNER_TEMP/schemaguard/Scripts"
+        args=(--format "$INPUT_FORMAT")
+        if [ -n "$INPUT_OUTPUT" ]; then args+=(--output "$INPUT_OUTPUT"); fi
+        if [ -n "$INPUT_FAIL_ON" ]; then args+=(--fail-on "$INPUT_FAIL_ON"); fi
+        if [ -n "$INPUT_CONFIG" ]; then args+=(--config "$INPUT_CONFIG"); fi
+        args+=(--)
+        while IFS= read -r path; do
+          path="${path%$'\r'}"
+          if [ -n "$path" ]; then args+=("$path"); fi
+        done <<< "$INPUT_PATHS"
+        "$bin/schemaguard" check "${args[@]}"
